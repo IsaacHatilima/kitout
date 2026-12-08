@@ -1,0 +1,110 @@
+# kitout
+
+Apply your own setup to a freshly created project. Create the project the normal way
+(`laravel new my-app` with whatever starter kit, teams and Fortify options you want), then:
+
+```bash
+cd my-app
+npx kitout apply laravel-php
+```
+
+```text
+✔ Updating Fortify actions
+✔ Installing spatie/laravel-data
+✔ Installing phpinsights
+✔ Configuring phpinsights
+```
+
+Presets only change the backend: packages, config, PHP files and commands.
+
+## Commands
+
+```bash
+kitout list                         # presets
+kitout list laravel-php             # steps in a preset, with their ids
+kitout apply laravel-php            # run every step
+kitout apply laravel-php --dry-run  # show what would change, change nothing
+kitout apply laravel-php --only fortify-actions
+kitout apply laravel-php --skip phpinsights,phpinsights-config
+kitout apply laravel-php -v         # stream command output
+```
+
+## How a run behaves
+
+- Steps run top to bottom. Each one shows as one line: `✔` done, `–` skipped (with the reason), `✖` failed.
+- **The first failure stops the run** and prints the failing command's output.
+- **Re-running is safe.** Each step's `skip` check detects work that is already done, so after
+  fixing a failure you run the same command again and finished steps are skipped.
+- File writes that would not change anything are no-ops.
+- Before any step runs, the preset's `check` makes sure you're in the right kind of project.
+
+## Layout
+
+```text
+src/
+  cli.ts                     argument parsing (apply, list)
+  runner.ts                  runs steps, output, dry-run, --only/--skip
+  context.ts                 the `ctx` helpers every step gets
+  types.ts                   Step and Preset types
+  presets/
+    index.ts                 register presets here
+    laravel-php/
+      index.ts               the preset: check + ordered list of steps
+      steps/*.ts             one file per step
+stubs/
+  laravel-php/
+    <step-id>/               files that step copies, at their project-relative paths
+                             (stubs/laravel-php/fortify-actions/app/X.php → app/X.php)
+```
+
+## Adding a step
+
+1. Create `src/presets/laravel-php/steps/<id>.ts`:
+
+   ```ts
+   import { defineStep } from '../../../types.js';
+
+   export default defineStep({
+     id: 'spatie-data',
+     title: 'Installing spatie/laravel-data',
+     skip: async (ctx) => (await ctx.hasComposerPackage('spatie/laravel-data')) && 'already installed',
+     run: async (ctx) => {
+       await ctx.composerRequire('spatie/laravel-data');
+     },
+   });
+   ```
+
+2. Add it to the `steps` array in `src/presets/laravel-php/index.ts`, in the position it should run.
+3. Files it copies go in `stubs/laravel-php/<step-id>/`, at the same path they should land in the
+   project, and the step calls `ctx.copyStubs('<step-id>')`.
+
+### `ctx` helpers
+
+| Helper | Does |
+|---|---|
+| `exists(file)`, `fileContains(file, text\|regex)`, `read(file)`, `readJson(file)` | inspect the project (use these in `skip`) |
+| `write(file, contents)` | create/overwrite a file |
+| `copyStubs(dir)` | copy every file in `stubs/<preset>/<dir>/` into the project (dry-run lists each file) |
+| `copyStubsSafely(dir, { replace })` | same, but stops before writing if a file exists with different contents, unless listed in `replace` |
+| `addPhpImports(file, classes)` | add `use` lines to a PHP file, sorted the way Pint does |
+| `stubFiles(dir)`, `readStub(dir, file)` | list / read a step's stub files (e.g. to refuse overwriting a user's file) |
+| `copyStub(from, to?)` | copy one file or folder from `stubs/<preset>/` |
+| `replaceInFile(file, search, replacement, { optional })` | targeted edit; **throws if `search` isn't found** so upstream changes fail loudly |
+| `mergeJson(file, data)` | deep-merge into a JSON file (arrays are unioned) |
+| `setEnv({ KEY: 'value' })` | set keys in `.env` and `.env.example` |
+| `hasComposerPackage(name)`, `composerRequire(pkgs, { dev })` | Composer |
+| `hasNpmPackage(name)`, `npmInstall(pkgs, { dev })` | npm |
+| `artisan(...args)`, `run(cmd, args)` | run commands in the project (no shell) |
+
+All helpers that change something respect `--dry-run`.
+
+## Development
+
+```bash
+npm install
+npm link        # makes `kitout` / `npx kitout` use this folder
+npm run dev     # rebuild on save
+```
+
+Adding a preset (`laravel-rust`, `nest`): copy the `laravel-php` folder, give it its own `check`,
+and register it in `src/presets/index.ts`.

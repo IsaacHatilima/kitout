@@ -1,0 +1,28 @@
+{
+  "name": "kitout",
+  "version": "0.1.0",
+  "description": "Apply your own setup presets (packages, config, files, commands) to freshly created projects.",
+  "type": "module",
+  "bin": {
+    "kitout": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "stubs"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x dist/cli.js",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "prepare": "npm run build"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
