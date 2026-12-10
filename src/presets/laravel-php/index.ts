@@ -1,5 +1,6 @@
 import { definePreset } from '../../types.js';
 import appServiceProvider from './steps/app-service-provider.js';
+import factorySetup from './steps/factory-setup.js';
 import fortifyActions from './steps/fortify-actions.js';
 import phpinsights from './steps/phpinsights.js';
 import phpinsightsConfig from './steps/phpinsights-config.js';
@@ -18,5 +19,5 @@ export default definePreset({
       : 'no artisan / composer.json found — run this from the root of a Laravel project',
 
   // Steps run top to bottom. Add new ones here as they are written.
-  steps: [spatiePackages, fortifyActions, profileSettings, appServiceProvider, pintConfig, phpinsights, phpinsightsConfig, skills],
+  steps: [spatiePackages, fortifyActions, profileSettings, appServiceProvider, pintConfig, phpinsights, phpinsightsConfig, skills, factorySetup],
 });

@@ -23,21 +23,11 @@
         },
         "phpdoc_separation": {
             "groups": [
-                [
-                    "property"
-                ],
-                [
-                    "property-read"
-                ],
-                [
-                    "property-write"
-                ],
-                [
-                    "return"
-                ],
-                [
-                    "throws"
-                ]
+                ["property"],
+                ["property-read"],
+                ["property-write"],
+                ["return"],
+                ["throws"]
             ]
         },
         "phpdoc_types": false,
@@ -51,15 +41,9 @@
         },
         "single_line_empty_body": false,
         "no_extra_blank_lines": {
-            "tokens": [
-                "extra",
-                "curly_brace_block"
-            ]
+            "tokens": ["extra", "curly_brace_block"]
         },
         "new_with_parentheses": true
     },
-    "exclude": [
-        "tests/",
-        "database/"
-    ]
+    "exclude": ["tests/", "database/"]
 }

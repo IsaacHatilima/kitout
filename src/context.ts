@@ -29,6 +29,9 @@ export class Context {
   /** Actions recorded during the current step (shown under the step in dry-run / verbose). */
   actions: string[] = [];
 
+  /** Things the user must do or know after the run, printed once at the end. */
+  notes: string[] = [];
+
   constructor(opts: ContextOptions) {
     this.cwd = opts.cwd;
     this.preset = opts.preset;
@@ -45,6 +48,11 @@ export class Context {
   /** Path inside this preset's stubs folder: stubs/<preset>/... */
   stubPath(...parts: string[]): string {
     return join(PACKAGE_ROOT, 'stubs', this.preset, ...parts);
+  }
+
+  /** Tell the user something they must do or know; printed after the last step. */
+  note(message: string): void {
+    if (!this.notes.includes(message)) this.notes.push(message);
   }
 
   private record(action: string): void {

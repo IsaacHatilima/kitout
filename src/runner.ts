@@ -34,6 +34,15 @@ export async function runPreset(preset: Preset, options: RunOptions): Promise<nu
     (s) => (options.only.length === 0 || options.only.includes(s.id)) && !options.skip.includes(s.id),
   );
 
+  for (const step of steps) {
+    const result = step.preflight ? await step.preflight(ctx) : true;
+    if (result !== true) {
+      console.error(c.red(`Can't apply ${preset.name} here: ${result}`));
+      console.error(`Or leave that step out with ${c.bold(`--skip ${step.id}`)}.`);
+      return 1;
+    }
+  }
+
   console.log(
     c.bold(`\nApplying ${preset.name}`) +
       c.dim(` to ${options.cwd}`) +
@@ -52,6 +61,11 @@ export async function runPreset(preset: Preset, options: RunOptions): Promise<nu
   }
 
   console.log(c.green(`\n${options.dryRun ? 'Dry run finished' : 'Done'}.`) + '\n');
+  if (ctx.notes.length) {
+    console.log(c.bold('Next:'));
+    for (const note of ctx.notes) console.log(`  • ${note}`);
+    console.log('');
+  }
   return 0;
 }
 

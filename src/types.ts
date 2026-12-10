@@ -16,6 +16,11 @@ export interface Step {
    * This is what makes re-running a preset safe.
    */
   skip?: (ctx: Context) => Promise<string | false | undefined> | string | false | undefined;
+  /**
+   * Checked for every selected step before the first step runs. Return a message to
+   * refuse the whole run (e.g. a prerequisite the user must fix first), or true.
+   */
+  preflight?: (ctx: Context) => Promise<true | string> | true | string;
   /** Do the work. Throw to stop the run. */
   run: (ctx: Context) => Promise<void> | void;
 }

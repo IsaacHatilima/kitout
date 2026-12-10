@@ -5,17 +5,27 @@ Apply your own setup to a freshly created project. Create the project the normal
 
 ```bash
 cd my-app
-npx kitout apply laravel-php
+git init && git add -A && git commit -m "Initial"   # the factory step branches jobs from a commit
+npx github:IsaacHatilima/kitout apply laravel-php
 ```
 
 ```text
+✔ Installing Spatie packages
 ✔ Updating Fortify actions
-✔ Installing spatie/laravel-data
-✔ Installing phpinsights
-✔ Configuring phpinsights
+…
+✔ Installing skills
+✔ Setting up the factory
 ```
 
 Presets only change the backend: packages, config, PHP files and commands.
+
+laravel-php ends by installing the laravel-php skills, `planning-brainstorming` and the factory from
+the skills repository, then doing `/factory setup` for the app: the factory's `job init`, a
+`factory/checks.sh` built from the project's tools, the browser command, and Setup, Validation,
+Job database and Software factory sections in AGENTS.md and CLAUDE.md. It stops ignoring the
+installed skills, agents and instruction files in `.gitignore`, since job worktrees only have
+committed files. Afterwards, fill in what the project is for and its users in those files, commit,
+and run `/factory <description>`.
 
 ## Commands
 
@@ -36,7 +46,9 @@ kitout apply laravel-php -v         # stream command output
 - **Re-running is safe.** Each step's `skip` check detects work that is already done, so after
   fixing a failure you run the same command again and finished steps are skipped.
 - File writes that would not change anything are no-ops.
-- Before any step runs, the preset's `check` makes sure you're in the right kind of project.
+- Before any step runs, the preset's `check` makes sure you're in the right kind of project, and
+  each selected step's `preflight` checks what it needs (the factory step: a git commit).
+- Anything you must do afterwards is listed under **Next:** at the end of the run.
 
 ## Layout
 
@@ -95,6 +107,7 @@ stubs/
 | `hasComposerPackage(name)`, `composerRequire(pkgs, { dev })` | Composer |
 | `hasNpmPackage(name)`, `npmInstall(pkgs, { dev })` | npm |
 | `artisan(...args)`, `run(cmd, args)` | run commands in the project (no shell) |
+| `note(message)` | tell the user something to do afterwards, printed under **Next:** |
 
 All helpers that change something respect `--dry-run`.
 
