@@ -15,17 +15,22 @@ npx github:IsaacHatilima/kitout apply laravel-php
 …
 ✔ Installing skills
 ✔ Setting up the factory
+✔ Setting up Husky pre-commit checks
 ```
 
-Presets only change the backend: packages, config, PHP files and commands.
-
-laravel-php ends by installing the laravel-php skills, `planning-brainstorming` and the factory from
+The Laravel PHP preset installs the laravel-php skills, `planning-brainstorming` and the factory from
 the skills repository, then doing `/factory setup` for the app: the factory's `job init`, a
 `factory/checks.sh` built from the project's tools, the browser command, and Setup, Validation,
 Job database and Software factory sections in AGENTS.md and CLAUDE.md. It stops ignoring the
 installed skills, agents and instruction files in `.gitignore`, since job worktrees only have
 committed files. Afterwards, fill in what the project is for and its users in those files, commit,
 and run `/factory <description>`.
+
+On starter kits that provide the npm and Composer checks, the preset installs Husky and runs
+`composer test:husky` before each `git commit`. A failed check blocks the commit. `composer test`
+runs the same checks followed by the Laravel test suite. `composer setup` and `factory/checks.sh`
+install the hook explicitly. If you set up a checkout by hand, run `npm run prepare` after installing
+dependencies when the project disables npm lifecycle scripts.
 
 ## Commands
 
@@ -35,7 +40,8 @@ kitout list laravel-php             # steps in a preset, with their ids
 kitout apply laravel-php            # run every step
 kitout apply laravel-php --dry-run  # show what would change, change nothing
 kitout apply laravel-php --only fortify-actions
-kitout apply laravel-php --skip phpinsights,phpinsights-config
+kitout apply laravel-php --only husky
+kitout apply laravel-php --skip phpinsights,phpinsights-config,husky
 kitout apply laravel-php -v         # stream command output
 ```
 

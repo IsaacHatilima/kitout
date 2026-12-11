@@ -191,11 +191,15 @@ export class Context {
     return JSON.parse(await this.read(file)) as T;
   }
 
+  async writeJson(file: string, data: Record<string, unknown>): Promise<void> {
+    const indent = this.exists(file) ? detectIndent(await this.read(file)) : 4;
+    await this.write(file, JSON.stringify(data, null, indent) + '\n');
+  }
+
   /** Deep-merge `data` into a JSON file (created if missing), keeping its formatting style. */
   async mergeJson(file: string, data: Record<string, unknown>): Promise<void> {
     const current = this.exists(file) ? await this.readJson(file) : {};
-    const indent = this.exists(file) ? detectIndent(await this.read(file)) : 4;
-    await this.write(file, JSON.stringify(mergeDeep(current, data), null, indent) + '\n');
+    await this.writeJson(file, mergeDeep(current, data));
   }
 
   /** Set or add KEY=value in .env and .env.example (whichever exist). */

@@ -254,7 +254,9 @@ export default defineStep({
 
   run: async (ctx) => {
     const bin = factoryBin(ctx);
-    if (!bin) throw new Error('The factory is not installed: run the skills step first (kitout apply laravel-php --only skills).');
+    if (!bin && !ctx.dryRun) {
+      throw new Error('The factory is not installed: run the skills step first (kitout apply laravel-php --only skills).');
+    }
 
     // Job worktrees only have committed files, so the installed skills, agents and instructions must not be ignored.
     if ((await ignoredLines(ctx)).length) {
@@ -264,7 +266,7 @@ export default defineStep({
     }
 
     // The factory's deterministic half: config.json, checks.sh, dashboard.html, ignores. Never overwrites config or checks.
-    await ctx.run(`${bin}/job`, ['init']);
+    await ctx.run(`${bin ?? '<factory>/bin'}/job`, ['init']);
 
     const unformatted = await unformattedMissing(ctx);
     if (unformatted.length) {
