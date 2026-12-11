@@ -125,5 +125,8 @@ npm link        # makes `kitout` / `npx kitout` use this folder
 npm run dev     # rebuild on save
 ```
 
+Run `npm run build` and commit `dist/cli.js` after changing the TypeScript source. GitHub installs
+use the bundled CLI so Kitout can run in projects that disable npm lifecycle scripts.
+
 Adding a preset (`laravel-rust`, `nest`): copy the `laravel-php` folder, give it its own `check`,
 and register it in `src/presets/index.ts`.
