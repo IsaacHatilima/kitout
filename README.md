@@ -19,12 +19,17 @@ npx github:IsaacHatilima/kitout apply laravel-php
 ```
 
 The Laravel PHP preset installs the laravel-php skills, `planning-brainstorming` and the factory from
-the skills repository, then doing `/factory setup` for the app: the factory's `job init`, a
+the skills repository, then runs `/factory setup` for the app. This includes the factory's `job init`, a
 `factory/checks.sh` built from the project's tools, the browser command, and Setup, Validation,
 Job database and Software factory sections in AGENTS.md and CLAUDE.md. It stops ignoring the
 installed skills, agents and instruction files in `.gitignore`, since job worktrees only have
 committed files. Afterwards, fill in what the project is for and its users in those files, commit,
 and run `/factory <description>`.
+
+To brainstorm, start a new session and type `$planning-brainstorming` in Codex or
+`/planning-brainstorming` in Claude Code. Both commands link to the same installed skill.
+If you ran an older version of Kitout, run `kitout apply laravel-php --only skills` to add
+any missing links.
 
 On starter kits that provide the npm and Composer checks, the preset installs Husky and runs
 `composer test:husky` before each `git commit`. A failed check blocks the commit. `composer test`
@@ -102,6 +107,7 @@ stubs/
 |---|---|
 | `exists(file)`, `fileContains(file, text\|regex)`, `read(file)`, `readJson(file)` | inspect the project (use these in `skip`) |
 | `write(file, contents)` | create/overwrite a file |
+| `linkDirectory(target, link)` | create a relative symlink to a project directory |
 | `copyStubs(dir)` | copy every file in `stubs/<preset>/<dir>/` into the project (dry-run lists each file) |
 | `copyStubsSafely(dir, { replace })` | same, but stops before writing if a file exists with different contents, unless listed in `replace` |
 | `addPhpImports(file, classes)` | add `use` lines to a PHP file, sorted the way Pint does |
@@ -123,6 +129,7 @@ All helpers that change something respect `--dry-run`.
 npm install
 npm link        # makes `kitout` / `npx kitout` use this folder
 npm run dev     # rebuild on save
+npm test        # rebuild and test the bundled CLI
 ```
 
 Run `npm run build` and commit `dist/cli.js` after changing the TypeScript source. GitHub installs

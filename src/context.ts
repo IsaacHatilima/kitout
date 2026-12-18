@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, type ExecOptions } from './helpers/exec.js';
@@ -75,6 +75,15 @@ export class Context {
     if (this.dryRun) return;
     await mkdir(dirname(this.path(file)), { recursive: true });
     await writeFile(this.path(file), contents);
+  }
+
+  /** Link project directories relatively so the link works in other checkouts too. */
+  async linkDirectory(target: string, link: string): Promise<void> {
+    const parent = dirname(this.path(link));
+    this.record(`link ${link} → ${target}`);
+    if (this.dryRun) return;
+    await mkdir(parent, { recursive: true });
+    await symlink(relative(parent, this.path(target)), this.path(link), 'dir');
   }
 
   /**
